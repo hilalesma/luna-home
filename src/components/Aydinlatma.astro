@@ -1,0 +1,183 @@
+---
+import { Image } from 'astro:assets';
+import ev from '../assets/sahne/ev.png';
+import film from '../assets/sahne/film.png';
+import yatak from '../assets/sahne/yatak.png';
+import mutfak from '../assets/sahne/mutfak.png';
+import oda0 from '../assets/sahne/oda-0.png';
+import oda25 from '../assets/sahne/oda-25.png';
+import oda50 from '../assets/sahne/oda-50.png';
+import oda75 from '../assets/sahne/oda-75.png';
+import oda100 from '../assets/sahne/oda-100.png';
+import Temel from '../layouts/Temel.astro';
+import { metinler, yollar, type Dil } from '../i18n/metin';
+import Ay from './Ay.astro';
+import Cagri from './Cagri.astro';
+import Dugme from './Dugme.astro';
+interface Props { dil: Dil }
+const { dil } = Astro.props;
+const t = metinler[dil];
+const a = t.isik;
+const seviyeler = [oda0, oda25, oda50, oda75, oda100].map((gorsel, i) => ({ gorsel, no: i, ...a.seviyeler[i] }));
+const VARSAYILAN = 3;
+const [salon, ...digerOdalar] = [film, yatak, mutfak].map((gorsel, i) => ({ gorsel, ...a.odalar.liste[i] }));
+---
+<Temel dil={dil} sayfa="aydinlatma" title={a.title} description={a.description}>
+  <section class="sarmal izgara giris">
+    <div class="yazi">
+      <h1>{a.baslik[0]}<br />{a.baslik[1]}</h1>
+      <p class="soluk">{a.metin}</p>
+    </div>
+    <Image class="ev" src={ev} alt={a.alt} widths={[350, 588, 1176]} sizes="(min-width: 1280px) 588px, (min-width: 768px) 46vw, 92vw" loading="eager" fetchpriority="high" />
+  </section>
+
+  <section class="koyu kadran">
+    <div class="sarmal ic">
+      <div class="odalar-isik">
+        {seviyeler.map((s) => (
+          <Image class={`oda s${s.no}`} src={s.gorsel} alt={s.alt} widths={[812, 1200, 1624, 2400]} sizes="(min-width: 1280px) 1200px, (min-width: 850px) 94vw, 812px" loading={s.no === VARSAYILAN ? 'eager' : 'lazy'} />
+        ))}
+      </div>
+      <h2>{a.kadran}</h2>
+      <fieldset>
+        <legend class="gizli">{a.sec}</legend>
+        {seviyeler.map((s) => (
+          <label>
+            <input class="gizli" type="radio" name="seviye" value={s.no} checked={s.no === VARSAYILAN} />
+            <Ay seviye={s.no / 4} boyut={58} />
+            <span class="ad">{s.ad}</span>
+            <span class="oran">{s.oran}</span>
+          </label>
+        ))}
+      </fieldset>
+      <div class="notlar soluk" aria-hidden="true">
+        {seviyeler.map((s) => <p class={`n${s.no}`}>{s.ad}: {s.not}</p>)}
+      </div>
+      <div class="mobil-cagri"><Dugme href={yollar.iletisim[dil]} tur="acik">{t.kesif}</Dugme></div>
+    </div>
+  </section>
+
+  <section class="sarmal odalar">
+    <h2>{a.odalar.baslik}</h2>
+    <div class="izgara">
+      <article class="salon">
+        <Image src={salon.gorsel} alt={salon.alt} widths={[350, 588, 1176]} sizes="(min-width: 1280px) 588px, (min-width: 768px) 46vw, 92vw" />
+        <h3>{salon.ad}</h3>
+        <p class="soluk">{salon.metin}</p>
+      </article>
+      <div class="diger">
+        {digerOdalar.map((o) => (
+          <article>
+            <Image src={o.gorsel} alt={o.alt} widths={[282, 564]} sizes="(min-width: 1280px) 282px, (min-width: 768px) 22vw, 44vw" />
+            <div><h3>{o.ad}</h3><p class="soluk">{o.metin}</p></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sarmal izgara sorular">
+    <h2>{a.sorular.baslik}</h2>
+    <div class="liste">
+      {a.sorular.liste.map((s, i) => (
+        <details open={i === 0}>
+          <summary><h3>{s.soru}</h3><span class="isaret" aria-hidden="true"></span></summary>
+          <p class="soluk">{s.cevap}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <Cagri dil={dil} />
+</Temel>
+
+<style>
+  .giris { row-gap: 24px; padding-block: 8px 32px; align-items: start; }
+  .yazi p { margin-top: 14px; max-width: 21em; text-wrap: balance; }
+  .ev { width: 100%; }
+
+  /* Ay kadranı: seçilen seviye odanın görselini değiştirir. */
+  .ic { padding-block: 24px 48px; }
+  .odalar-isik { position: relative; height: 230px; overflow: hidden; border-radius: var(--kose-kart); }
+  .oda { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 51.5% 50%; opacity: 0; visibility: hidden; transition: opacity 400ms ease, visibility 400ms; }
+  .kadran:has([value='0']:checked) .s0,
+  .kadran:has([value='1']:checked) .s1,
+  .kadran:has([value='2']:checked) .s2,
+  .kadran:has([value='3']:checked) .s3,
+  .kadran:has([value='4']:checked) .s4 { opacity: 1; visibility: visible; }
+  .kadran h2 { margin: 28px 0 16px; }
+  fieldset { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-inline: -4px; padding: 0; border: 0; min-width: 0; }
+  label { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 92px; border-radius: 20px; cursor: pointer; transition: background-color var(--gecis); }
+  label :global(svg) { width: 42px; height: 42px; }
+  label:hover { background: var(--petrol); }
+  label:has(:checked) { background: var(--petrol-acik); }
+  label:has(:focus-visible) { outline: 3px solid var(--lamba); outline-offset: 2px; }
+  .ad { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .oran { font: var(--kucuk); }
+  label:has(:checked) .oran { font-weight: 600; }
+  .notlar { display: grid; margin-top: 24px; text-align: center; }
+  .notlar p { grid-area: 1 / 1; visibility: hidden; }
+  .kadran:has([value='0']:checked) .n0,
+  .kadran:has([value='1']:checked) .n1,
+  .kadran:has([value='2']:checked) .n2,
+  .kadran:has([value='3']:checked) .n3,
+  .kadran:has([value='4']:checked) .n4 { visibility: visible; }
+  .mobil-cagri { display: grid; margin-top: 24px; }
+
+  .odalar { padding-top: var(--bolum); }
+  .odalar h2 { margin-bottom: 32px; }
+  .odalar .izgara { row-gap: 32px; }
+  .odalar :global(img) { width: 100%; }
+  .salon h3 { margin-top: 18px; }
+  .odalar p { margin-top: 4px; text-wrap: balance; }
+  .diger { display: grid; gap: 24px; }
+  .diger p { max-width: 11em; }
+  .diger article { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; }
+
+  .sorular { padding-block: var(--bolum); row-gap: 24px; }
+  details { border-top: 1px solid var(--cizgi); }
+  details:last-child { border-bottom: 1px solid var(--cizgi); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 72px; padding-block: 18px; list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover h3 { color: var(--petrol-acik); }
+  details p { padding-bottom: 26px; max-width: 37em; }
+  .isaret { position: relative; flex: none; width: 20px; height: 20px; margin-right: 4px; }
+  .isaret::before, .isaret::after { content: ''; position: absolute; inset: 8.5px 0; border-radius: 1px; background: var(--petrol); transition: transform var(--gecis); }
+  .isaret::after { transform: rotate(90deg); }
+  details[open] .isaret::after { transform: rotate(0); }
+
+  @media (min-width: 768px) {
+    .giris { padding-block: 40px; }
+    .yazi { grid-column: 1 / 7; align-self: center; }
+    .ev { grid-column: 7 / -1; }
+    .ic { padding-block: 64px 40px; }
+    .odalar-isik { height: auto; aspect-ratio: 1200 / 340; }
+    .ad { position: static; width: auto; height: auto; clip-path: none; margin-top: 8px; font: var(--dugme); }
+    label { min-height: 164px; gap: 4px; border-radius: 28px; }
+    label :global(svg) { width: 58px; height: 58px; }
+    .notlar, .mobil-cagri { display: none; }
+    .salon { grid-column: 1 / 7; }
+    .diger { grid-column: 7 / -1; align-content: start; }
+    .diger article { gap: var(--oluk); }
+  }
+  @media (min-width: 1024px) {
+    .yazi { align-self: start; padding-top: 40px; }
+    .yazi p { margin-top: 24px; }
+    .ic { display: grid; grid-template-columns: 1fr 768px; align-items: center; row-gap: 32px; }
+    .odalar-isik { grid-column: 1 / -1; }
+    .kadran h2 { margin: 0; max-width: 6em; }
+    fieldset { gap: 27px; margin: 0 14px 0 0; }
+    .odalar { padding-top: 90px; }
+    .odalar h2 { margin-bottom: 46px; }
+    .sorular { padding-block: 150px 103px; }
+    .sorular h2 { grid-column: 1 / 5; padding-top: 10px; }
+    .liste { grid-column: 5 / -1; }
+    summary { min-height: 79px; padding-block: 0; }
+    details p { margin-top: -15px; }
+  }
+  @media (min-width: 1024px) and (max-width: 1199px) {
+    .ic { grid-template-columns: 1fr 660px; }
+    fieldset { gap: 8px; margin-right: 0; }
+  }
+  @media (min-width: 1200px) { .yazi { padding-top: 80px; } }
+</style>

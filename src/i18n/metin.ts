@@ -15,6 +15,38 @@ const tr = {
   kesif: 'Ücretsiz keşif iste',
   footer: { slogan: 'Evin ışığı, ayın evreleri.', sayfalar: 'Sayfalar', iletisim: 'İletişim', saat: 'Pzt–Cum, 09.00–18.00', not: 'Luna Home, bir öğrenci projesidir.' },
   cagri: { baslik: 'Evin için nereden başlayalım?', metin: 'Kısa bir form doldur, planı birlikte çıkaralım.' },
+  isik: {
+    title: 'Aydınlatma | Luna Home',
+    description: 'Evinin ışığını ay evreleriyle ayarla: yeni aydan dolunaya beş seviye, tek dokunuş. Salon, yatak odası ve mutfak için ışık önerileri.',
+    baslik: ['Her saatin', 'kendi ışığı var.'],
+    metin: 'Işığı ay evreleriyle ayarla: yeni aydan dolunaya beş seviye, tek dokunuş.',
+    alt: 'Akşam vakti pencereleri ışıl ışıl bir ev',
+    kadran: 'Beş seviye, tek dokunuş',
+    sec: 'Işık seviyesini seç',
+    seviyeler: [
+      { ad: 'Yeni ay', oran: 'Kapalı', not: 'iyi geceler.', alt: 'Işığı kapalı, karanlık salon' },
+      { ad: 'Hilal', oran: '%25', not: 'film gecesi için.', alt: 'Lambası yüzde 25 yanan salon' },
+      { ad: 'Yarım ay', oran: '%50', not: 'dinlenirken.', alt: 'Lambası yüzde 50 yanan salon' },
+      { ad: 'Şişkin ay', oran: '%75', not: 'akşam sohbeti için.', alt: 'Lambası yüzde 75 yanan salon' },
+      { ad: 'Dolunay', oran: '%100', not: 'misafir gelince.', alt: 'Lambası tam parlaklıkta yanan salon' },
+    ],
+    odalar: {
+      baslik: 'Hangi odaya hangi ışık?',
+      liste: [
+        { ad: 'Salon', metin: 'Film için hilal, misafir için dolunay.', alt: 'Loş ışıkta film açık bir salon' },
+        { ad: 'Yatak odası', metin: 'Uyumadan önce kendiliğinden kısılır.', alt: 'Başucu lambası yanan yatak odası' },
+        { ad: 'Mutfak', metin: 'Tezgâhta çalışırken tam parlaklık.', alt: 'Tezgâhın üstünde iki lamba yanan mutfak' },
+      ],
+    },
+    sorular: {
+      baslik: 'Sorular',
+      liste: [
+        { soru: 'İnternet kesilirse ışıklar çalışır mı?', cevap: 'Evet. Duvardaki anahtar ve ay kadranı ev içi ağ üzerinden çalışmayı sürdürür. Yalnızca evin dışından kontrol için internet gerekir.' },
+        { soru: 'Mevcut lambalarımı kullanabilir miyim?', cevap: 'Çoğunu kullanabilirsin. Kısılabilir lambalar beş seviyeyle uyumludur, kısılmayanlar yalnızca açılıp kapanır. Keşifte hepsini birlikte kontrol ederiz.' },
+        { soru: 'Kiracıyım, taşınırken sökebilir miyim?', cevap: 'Evet. Kablosuz parçalar duvara zarar vermeden sökülür ve yeni evinde yeniden kurulur.' },
+      ],
+    },
+  },
   ana: {
     title: 'Luna Home | Günün ışığına uyan akıllı ev',
     description: 'Luna Home; aydınlatma, güvenlik, iklim ve enerjiyi tek yerden yöneten akıllı ev sistemi. Ücretsiz keşif iste, planı birlikte çıkaralım.',
@@ -63,6 +95,38 @@ const en: typeof tr = {
   kesif: 'Book a free visit',
   footer: { slogan: 'Home light, in moon phases.', sayfalar: 'Pages', iletisim: 'Contact', saat: 'Mon–Fri, 09:00–18:00', not: 'Luna Home is a student project.' },
   cagri: { baslik: 'Where should we start?', metin: 'Fill in a short form and we will plan it together.' },
+  isik: {
+    title: 'Lighting | Luna Home',
+    description: 'Set your home light by moon phase: five levels from new moon to full moon, one tap. Light ideas for the living room, bedroom and kitchen.',
+    baslik: ['Every hour has', 'its own light.'],
+    metin: 'Set the light by moon phase: five levels from new moon to full moon, one tap.',
+    alt: 'A house at dusk with glowing windows',
+    kadran: 'Five levels, one tap',
+    sec: 'Choose the light level',
+    seviyeler: [
+      { ad: 'New moon', oran: 'Off', not: 'good night.', alt: 'A dark living room with the light off' },
+      { ad: 'Crescent', oran: '25%', not: 'for film night.', alt: 'A living room with the lamp at 25 percent' },
+      { ad: 'Half moon', oran: '50%', not: 'for winding down.', alt: 'A living room with the lamp at 50 percent' },
+      { ad: 'Gibbous', oran: '75%', not: 'for an evening chat.', alt: 'A living room with the lamp at 75 percent' },
+      { ad: 'Full moon', oran: '100%', not: 'when guests arrive.', alt: 'A living room with the lamp at full brightness' },
+    ],
+    odalar: {
+      baslik: 'Which light for which room?',
+      liste: [
+        { ad: 'Living room', metin: 'Crescent for films, full moon for guests.', alt: 'A dim living room with a film playing' },
+        { ad: 'Bedroom', metin: 'Dims by itself before you sleep.', alt: 'A bedroom with the bedside lamp on' },
+        { ad: 'Kitchen', metin: 'Full brightness while you cook.', alt: 'A kitchen with two lamps above the counter' },
+      ],
+    },
+    sorular: {
+      baslik: 'Questions',
+      liste: [
+        { soru: 'Do the lights work without internet?', cevap: 'Yes. The wall switch and the moon dial keep working over your home network. You only need internet to control the lights from outside.' },
+        { soru: 'Can I keep my current lamps?', cevap: 'Most of them. Dimmable lamps work with all five levels, others only turn on and off. We check them together during the visit.' },
+        { soru: 'I rent. Can I take it with me?', cevap: 'Yes. The wireless parts come off without damaging the wall and can be set up again in your new home.' },
+      ],
+    },
+  },
   ana: {
     title: 'Luna Home | The smart home that follows daylight',
     description: 'Luna Home is a smart home system that runs lighting, security, climate and energy from one place. Book a free visit and plan it with us.',

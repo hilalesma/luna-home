@@ -8,7 +8,7 @@ Işığı ay evreleriyle ayarlanan bir akıllı ev markası için Türkçe ve İ
 
 - [x] Stil rehberi, üst menü, footer, butonlar
 - [x] Ana sayfa (TR / EN)
-- [ ] Aydınlatma sayfası
+- [x] Aydınlatma sayfası (TR / EN)
 - [ ] İletişim sayfası ve form
 - [ ] 404 sayfası
 - [ ] Yayın
