@@ -1,0 +1,60 @@
+---
+import { Image } from 'astro:assets';
+import kapali from '../assets/sahne/oda-0.png';
+import acik from '../assets/sahne/oda-100.png';
+import Temel from '../layouts/Temel.astro';
+import { metinler, yollar, type Dil } from '../i18n/metin';
+import Ay from './Ay.astro';
+import Dugme from './Dugme.astro';
+interface Props { dil: Dil }
+const { dil } = Astro.props;
+const y = metinler[dil].yok;
+const olculer = { widths: [812, 1200, 2400], sizes: '(min-width: 1280px) 1200px, (min-width: 850px) 94vw, 812px' };
+---
+<Temel dil={dil} title={y.title} description={y.description}>
+  <section class="koyu yok">
+    <div class="sarmal">
+      <div class="oda">
+        <Image src={kapali} alt={y.alt} {...olculer} loading="eager" />
+        <Image class="acik" src={acik} alt={y.altAcik} {...olculer} loading="eager" />
+      </div>
+      <div class="alt">
+        <div>
+          <p class="kod"><span class="gizli">404</span><span aria-hidden="true">4</span><span class="ay"><Ay seviye={0} boyut={64} /><Ay seviye={1} boyut={64} /></span><span aria-hidden="true">4</span></p>
+          <h1>{y.baslik}</h1>
+          <p class="soluk">{y.metin}</p>
+        </div>
+        <div class="islem">
+          <label class="isik"><input type="checkbox" role="switch" /><span>{y.ac}</span></label>
+          <Dugme href={yollar.anasayfa[dil]} tur="acik">{y.anasayfa}</Dugme>
+        </div>
+      </div>
+    </div>
+  </section>
+</Temel>
+
+<style>
+  .yok { padding-block: 24px var(--bolum); }
+  .oda { position: relative; height: 230px; overflow: hidden; border-radius: var(--kose-kart); }
+  .oda :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 51.5% 50%; }
+  .oda :global(.acik) { opacity: 0; visibility: hidden; transition: opacity 500ms ease, visibility 500ms; }
+  .yok:has(:checked) .oda :global(.acik) { opacity: 1; visibility: visible; }
+  .alt { display: grid; gap: 28px; margin-top: 28px; }
+  .kod { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; font: 600 4.5rem/1 var(--baslik); color: var(--lamba); }
+  .ay { display: grid; }
+  .ay :global(svg) { grid-area: 1 / 1; }
+  .ay :global(svg:last-child) { opacity: 0; transition: opacity 500ms ease; }
+  .yok:has(:checked) .ay :global(svg:last-child) { opacity: 1; }
+  h1 + p { margin-top: 12px; }
+  .islem { display: grid; gap: 20px; }
+  .isik { display: flex; align-items: center; gap: 14px; min-height: 44px; width: fit-content; font: var(--dugme); cursor: pointer; }
+  .isik input { position: relative; appearance: none; width: 64px; height: 36px; margin: 0; border: 1px solid var(--ay-cerceve); border-radius: 18px; background: var(--petrol); cursor: pointer; transition: background-color var(--gecis); }
+  .isik input::before { content: ''; position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--ay-cerceve); transition: transform var(--gecis), background-color var(--gecis); }
+  .isik input:checked::before { transform: translateX(28px); background: var(--lamba); }
+  .isik input:focus-visible { border-radius: 18px; }
+  @media (min-width: 768px) {
+    .yok { padding-block: 64px 80px; }
+    .oda { height: auto; aspect-ratio: 1200 / 340; }
+    .alt { grid-template-columns: 1fr auto; align-items: end; margin-top: 40px; }
+  }
+</style>

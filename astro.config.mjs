@@ -10,5 +10,5 @@ export default defineConfig({
   devToolbar: { enabled: false },
   trailingSlash: 'always',
   i18n: { defaultLocale: 'tr', locales: ['tr', 'en'] },
-  integrations: [sitemap({ i18n: { defaultLocale: 'tr', locales: { tr: 'tr-TR', en: 'en-US' } } })],
+  integrations: [sitemap({ filter: (adres) => !adres.includes('/404'), i18n: { defaultLocale: 'tr', locales: { tr: 'tr-TR', en: 'en-US' } } })],
 });

@@ -1,0 +1,8 @@
+---
+import Bulunamadi from '../components/Bulunamadi.astro';
+---
+<Bulunamadi dil="tr" />
+<script is:inline>
+  // İngilizce bölümde kaybolan ziyaretçiye İngilizce 404 sayfasını göster.
+  if (location.pathname.startsWith('/en/')) location.replace('/en/404/');
+</script>

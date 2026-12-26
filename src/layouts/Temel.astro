@@ -3,9 +3,9 @@ import '../styles/genel.css';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { metinler, yollar, type Dil, type Sayfa } from '../i18n/metin';
-interface Props { dil: Dil; sayfa: Sayfa; title: string; description: string }
+interface Props { dil: Dil; sayfa?: Sayfa; title: string; description: string }
 const { dil, sayfa, title, description } = Astro.props;
-const adres = (d: Dil) => new URL(yollar[sayfa][d], Astro.site).href;
+const adres = (d: Dil) => new URL(yollar[sayfa ?? 'anasayfa'][d], Astro.site).href;
 ---
 <!doctype html>
 <html lang={dil}>
@@ -16,10 +16,14 @@ const adres = (d: Dil) => new URL(yollar[sayfa][d], Astro.site).href;
     <meta name="description" content={description} />
     <meta name="theme-color" content="#e9ecea" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="canonical" href={adres(dil)} />
-    <link rel="alternate" hreflang="tr" href={adres('tr')} />
-    <link rel="alternate" hreflang="en" href={adres('en')} />
-    <link rel="alternate" hreflang="x-default" href={adres('tr')} />
+    {sayfa ? (
+      <Fragment>
+        <link rel="canonical" href={adres(dil)} />
+        <link rel="alternate" hreflang="tr" href={adres('tr')} />
+        <link rel="alternate" hreflang="en" href={adres('en')} />
+        <link rel="alternate" hreflang="x-default" href={adres('tr')} />
+      </Fragment>
+    ) : <meta name="robots" content="noindex" />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Luna Home" />
     <meta property="og:title" content={title} />
