@@ -12,6 +12,7 @@ Işığı ay evreleriyle ayarlanan bir akıllı ev markası için Türkçe ve İ
 - [x] İletişim sayfası ve doğrulamalı form (TR / EN)
 - [ ] Formun posta kutusuna bağlanması
 - [x] 404 sayfası (TR / EN)
+- [x] SEO: sitemap.xml, robots.txt, JSON-LD, llms.txt, paylaşım görselleri
 - [ ] Yayın
 
 ## Teknolojiler

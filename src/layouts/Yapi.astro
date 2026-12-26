@@ -1,0 +1,28 @@
+---
+// schema.org yapılandırılmış verisi (JSON-LD)
+import { metinler, yollar, type Dil, type Sayfa } from '../i18n/metin';
+interface Props { dil: Dil; sayfa: Sayfa; title: string; description: string }
+const { dil, sayfa, title, description } = Astro.props;
+const t = metinler[dil];
+const tam = (yol: string) => new URL(yol, Astro.site).href;
+const ev = tam('/');
+const adres = tam(yollar[sayfa][dil]);
+const turler = { anasayfa: 'WebPage', aydinlatma: 'WebPage', iletisim: 'ContactPage' };
+const veri: object[] = [
+  { '@type': 'Organization', '@id': `${ev}#marka`, name: 'Luna Home', url: ev, logo: tam('/favicon.svg'), description: t.ana.description },
+  { '@type': 'WebSite', '@id': `${ev}#site`, name: 'Luna Home', url: ev, inLanguage: ['tr', 'en'], publisher: { '@id': `${ev}#marka` } },
+  { '@type': turler[sayfa], '@id': adres, url: adres, name: title, description, inLanguage: dil, isPartOf: { '@id': `${ev}#site` } },
+];
+if (sayfa !== 'anasayfa') veri.push({
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t.menu.anasayfa, item: tam(yollar.anasayfa[dil]) },
+    { '@type': 'ListItem', position: 2, name: t.menu[sayfa], item: adres },
+  ],
+});
+if (sayfa === 'aydinlatma') veri.push({
+  '@type': 'FAQPage',
+  mainEntity: t.isik.sorular.liste.map((s) => ({ '@type': 'Question', name: s.soru, acceptedAnswer: { '@type': 'Answer', text: s.cevap } })),
+});
+---
+<script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': veri }).replace(/</g, '\\u003c')} />

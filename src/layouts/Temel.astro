@@ -2,6 +2,7 @@
 import '../styles/genel.css';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import Yapi from './Yapi.astro';
 import { metinler, yollar, type Dil, type Sayfa } from '../i18n/metin';
 interface Props { dil: Dil; sayfa?: Sayfa; title: string; description: string }
 const { dil, sayfa, title, description } = Astro.props;
@@ -30,6 +31,12 @@ const adres = (d: Dil) => new URL(yollar[sayfa ?? 'anasayfa'][d], Astro.site).hr
     <meta property="og:description" content={description} />
     <meta property="og:url" content={adres(dil)} />
     <meta property="og:locale" content={dil === 'tr' ? 'tr_TR' : 'en_US'} />
+    <meta property="og:image" content={new URL(`/paylasim-${dil}.jpg`, Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={metinler[dil].ana.title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {sayfa && <Yapi dil={dil} sayfa={sayfa} title={title} description={description} />}
   </head>
   <body>
     <a class="atla" href="#icerik">{metinler[dil].atla}</a>
