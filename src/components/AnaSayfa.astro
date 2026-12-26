@@ -35,6 +35,7 @@ const anlar = [g0645, g1830, g2300].map((gorsel, i) => ({ gorsel, ...a.gun.anlar
       </div>
     </div>
     <div class="ay">
+      <div class="yorunge" aria-hidden="true"></div>
       <div class="sahneler">
         {sahneler.map((s, i) => (
           <Image class={`sahne ${s.id}`} src={s.gorsel} alt={s.alt} widths={[330, 680, 1020, 1360]} sizes="(min-width: 1440px) 680px, (min-width: 1024px) 47vw, (min-width: 520px) 480px, 85vw" loading={i ? 'lazy' : 'eager'} fetchpriority={i ? 'low' : 'high'} />
@@ -118,7 +119,12 @@ const anlar = [g0645, g1830, g2300].map((gorsel, i) => ({ gorsel, ...a.gun.anlar
   .kadran label:has(:checked) { background: var(--petrol-acik); }
   .kadran label:has(:focus-visible) { outline: 3px solid var(--lamba); outline-offset: 2px; }
 
-  .cozumler { padding-block: var(--bolum); scroll-margin-top: 16px; }
+  /* Seçilen saat sayfanın zeminini de hafifçe değiştirir. */
+  :global(body:has([value='gece']:checked)) { background-color: var(--zemin-gece); }
+  :global(body:has([value='sabah']:checked)) { background-color: var(--zemin-sabah); }
+  .yorunge { display: none; }
+
+  .cozumler { padding-block: var(--bolum); }
   .cozumler h2 { margin-bottom: 32px; }
   .kart { position: relative; display: block; overflow: hidden; border-radius: var(--kose-kart); text-decoration: none; }
   .kart:focus-visible { outline-color: var(--petrol); border-radius: var(--kose-kart); }
@@ -153,7 +159,12 @@ const anlar = [g0645, g1830, g2300].map((gorsel, i) => ({ gorsel, ...a.gun.anlar
     .yazi p { margin-top: 24px; max-width: 20em; text-wrap: balance; }
     .dugmeler { gap: 24px; margin-top: 30px; }
     .ay { position: absolute; top: 16px; right: clamp(-40px, calc(680px - 50vw), 36px); width: min(680px, 50vw); max-width: none; padding: 0; }
-    .ay::before { content: ''; position: absolute; inset: 0; aspect-ratio: 1; margin: -36px; border: 1px solid var(--cizgi); border-radius: 50%; pointer-events: none; }
+    /* Dış halka: üstündeki güneş/ay seçilen saate göre yol alır. */
+    .yorunge { --aci: 50deg; display: block; position: absolute; top: -36px; left: -36px; right: -36px; aspect-ratio: 1; border: 1px solid var(--cizgi); border-radius: 50%; pointer-events: none; rotate: var(--aci); transition: rotate 1100ms cubic-bezier(0.45, 0, 0.2, 1); }
+    .yorunge::before { content: ''; position: absolute; top: -12px; left: calc(50% - 12px); width: 24px; height: 24px; border-radius: 50%; background: var(--lamba); transition: background-color 700ms ease, box-shadow 700ms ease; box-shadow: 0 0 0 7px rgb(240 184 90 / 0.22); }
+    .giris:has([value='gece']:checked) .yorunge { --aci: -20deg; }
+    .giris:has([value='gece']:checked) .yorunge::before { background: var(--petrol); box-shadow: inset -7px 0 0 var(--lamba); }
+    .giris:has([value='sabah']:checked) .yorunge { --aci: -75deg; }
     .kadran { width: 404px; margin-top: -84px; padding: 6px; }
     .kadran label { min-height: 78px; margin-inline: 4px; gap: 7px; }
 
@@ -173,4 +184,22 @@ const anlar = [g0645, g1830, g2300].map((gorsel, i) => ({ gorsel, ...a.gun.anlar
     .kurulum li { grid-template-columns: 102px 1fr; min-height: 110px; }
     .sayi { padding-top: 11px; }
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Açılış: salonun lambası yanar, güneş yerine oturur. */
+    .sahne.aksam { animation: lamba-yan 1500ms 250ms cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+    .yorunge { animation: yola-cik 1700ms 250ms cubic-bezier(0.3, 0, 0.2, 1) backwards; }
+    /* Bir gün: kaydırdıkça sabah ve akşam aydınlanır, gece ışıklar söner. */
+    @supports (animation-timeline: view()) {
+      .gun li :global(img) { animation: lamba-yan linear both; animation-timeline: view(); animation-range: entry 30% cover 42%; }
+      .gun li:nth-child(3) :global(img) { animation-name: isik-son; }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    .gun li:nth-child(2) :global(img) { animation-range: entry 70% cover 50%; }
+    .gun li:nth-child(3) :global(img) { animation-range: cover 34% cover 58%; }
+  }
+  @keyframes lamba-yan { from { filter: brightness(0.32) saturate(0.6); } }
+  @keyframes isik-son { from { filter: brightness(2.1) saturate(0.8); } }
+  @keyframes yola-cik { from { rotate: -75deg; } }
 </style>

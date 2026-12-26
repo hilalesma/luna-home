@@ -4,9 +4,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 88px; }
 main { overflow-x: clip; }
-body { background: var(--ay-isigi); color: var(--murekkep); font: var(--govde); }
+body { background-color: var(--ay-isigi); transition: background-color 700ms ease; color: var(--murekkep); font: var(--govde); }
 img, svg { display: block; max-width: 100%; }
 img { height: auto; }
 h1 { font: var(--h1); text-wrap: balance; }
@@ -34,4 +34,9 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Sayfalar arasında yumuşak geçiş */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
 }

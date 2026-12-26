@@ -12,7 +12,8 @@ const diller: Dil[] = ['tr', 'en'];
 // Dil bağlantısı aynı sayfanın diğer dildeki sürümüne gider.
 const dilYolu = (d: Dil) => yollar[sayfa ?? 'anasayfa'][d];
 ---
-<header class="sarmal ust">
+<header class="bar">
+  <div class="sarmal ust">
   <div class="marka"><Logo href={yollar.anasayfa[dil]} /></div>
   <nav class="genis" aria-label={t.menu.ad}>
     <ul>
@@ -26,6 +27,7 @@ const dilYolu = (d: Dil) => yollar[sayfa ?? 'anasayfa'][d];
     <Dugme href={yollar.iletisim[dil]} class="kisa">{t.kesifKisa}</Dugme>
   </div>
   <button class="menu-ac" type="button" aria-haspopup="dialog" aria-label={t.menu.ac}><Ikon ad="menu" boyut={24} /></button>
+  </div>
 </header>
 
 <dialog class="mobil-menu koyu" aria-label={t.menu.ad}>
@@ -49,11 +51,28 @@ const dilYolu = (d: Dil) => yollar[sayfa ?? 'anasayfa'][d];
   const menu = document.querySelector<HTMLDialogElement>('.mobil-menu')!;
   document.querySelector('.menu-ac')!.addEventListener('click', () => menu.showModal());
   document.querySelector('.menu-kapat')!.addEventListener('click', () => menu.close());
+  // Üst menü kaydırınca zemin alır; logodaki ay sayfa ilerledikçe hilalden dolunaya döner.
+  const bar = document.querySelector('.bar')!;
+  const ay = bar.querySelector('.logo path')!;
+  const sakin = matchMedia('(prefers-reduced-motion: reduce)');
+  let bekliyor = false;
+  const guncelle = () => {
+    bekliyor = false;
+    bar.classList.toggle('kaydi', scrollY > 8);
+    const yol = document.documentElement.scrollHeight - innerHeight;
+    const seviye = sakin.matches || yol <= 0 ? 0.25 : 0.25 + 0.75 * Math.min(1, Math.max(0, scrollY / yol));
+    ay.setAttribute('d', `M18 1A17 17 0 0 1 18 35A${Math.abs(1 - 2 * seviye) * 17} 17 0 0 ${seviye < 0.5 ? 0 : 1} 18 1Z`);
+  };
+  addEventListener('scroll', () => { if (!bekliyor) { bekliyor = true; requestAnimationFrame(guncelle); } }, { passive: true });
+  sakin.addEventListener('change', guncelle);
+  guncelle();
   // Ekran büyürse açık kalan mobil menüyü kapat.
   matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && menu.close());
 </script>
 
 <style>
+  .bar { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid transparent; margin-bottom: -1px; view-transition-name: ust-menu; transition: border-color var(--gecis); }
+  .bar.kaydi { background-color: inherit; border-color: var(--cizgi); }
   .ust { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
   a { text-decoration: none; }
   .genis { display: none; }

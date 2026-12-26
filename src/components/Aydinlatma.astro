@@ -91,10 +91,33 @@ const [salon, ...digerOdalar] = [film, yatak, mutfak].map((gorsel, i) => ({ gors
   <Cagri dil={dil} />
 </Temel>
 
+<script>
+  // Kadran ilk göründüğünde ışık bir kez kapalıdan %75'e yükselir. Kullanıcı dokunursa hemen durur.
+  const kadran = document.querySelector<HTMLElement>('.kadran')!;
+  const secenekler = [...kadran.querySelectorAll<HTMLInputElement>('[name="seviye"]')];
+  let sayac = 0;
+  const dur = () => { clearInterval(sayac); gozcu.disconnect(); };
+  const gozcu = new IntersectionObserver(([g]) => {
+    if (!g.isIntersecting) return;
+    gozcu.disconnect();
+    if (!secenekler[3].checked) return;
+    let i = 0;
+    secenekler[0].checked = true;
+    sayac = window.setInterval(() => { secenekler[++i].checked = true; if (i === 3) clearInterval(sayac); }, 480);
+  }, { threshold: 0.45 });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    gozcu.observe(kadran);
+    kadran.addEventListener('pointerdown', dur);
+    kadran.addEventListener('keydown', dur);
+    kadran.addEventListener('focusin', dur);
+  }
+</script>
+
 <style>
   .giris { row-gap: 24px; padding-block: 8px 32px; align-items: start; }
   .yazi p { margin-top: 14px; max-width: 21em; text-wrap: balance; }
-  .ev { width: 100%; }
+  /* Mobil tasarımda bu görsel yok. */
+  .ev { display: none; width: 100%; }
 
   /* Ay kadranı: seçilen seviye odanın görselini değiştirir. */
   .ic { padding-block: 24px 48px; }
@@ -146,10 +169,16 @@ const [salon, ...digerOdalar] = [film, yatak, mutfak].map((gorsel, i) => ({ gors
   .isaret::after { transform: rotate(90deg); }
   details[open] .isaret::after { transform: rotate(0); }
 
+  @media (prefers-reduced-motion: no-preference) {
+    details { interpolate-size: allow-keywords; }
+    details::details-content { height: 0; overflow: clip; transition: height 280ms ease-out, content-visibility 280ms allow-discrete; }
+    details[open]::details-content { height: auto; }
+  }
+
   @media (min-width: 768px) {
     .giris { padding-block: 40px; }
     .yazi { grid-column: 1 / 7; align-self: center; }
-    .ev { grid-column: 7 / -1; }
+    .ev { display: block; grid-column: 7 / -1; }
     .ic { padding-block: 64px 40px; }
     .odalar-isik { height: auto; aspect-ratio: 1200 / 340; }
     .ad { position: static; width: auto; height: auto; clip-path: none; margin-top: 8px; font: var(--dugme); }

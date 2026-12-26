@@ -32,4 +32,7 @@ Site `http://localhost:4321` adresinde açılır. Yayın sürümü için `npm ru
 
 ## Yapay zekâ kullanımı
 
-Tasarım, çizimler ve kod Claude (Anthropic) yardımıyla hazırlandı.
+Tasarım, çizimler ve kod Claude (Anthropic) yardımıyla hazırlandı. Siteye hareket eklenirken şu skill'ler kullanıldı:
+
+- `frontend-design`: hareketin tasarım fikrine bağlanması
+- `ui-review` (UXKIN): sayfaların tarayıcıda incelenmesi
