@@ -2,7 +2,7 @@
 
 Işığı ay evreleriyle ayarlanan bir akıllı ev markası için Türkçe ve İngilizce web sitesi. Web Tasarımının Temelleri dersi final projesi. Tasarımı Grafik Animasyon 1 dersi için Photoshop'ta hazırlanan PSD dosyalarına dayanır.
 
-**Canlı adres:** Henüz yayında değil.
+**Canlı adres:** https://luna-home-seven.vercel.app
 
 ## Durum
 
@@ -13,7 +13,7 @@ Işığı ay evreleriyle ayarlanan bir akıllı ev markası için Türkçe ve İ
 - [ ] Formun posta kutusuna bağlanması
 - [x] 404 sayfası (TR / EN)
 - [x] SEO: sitemap.xml, robots.txt, JSON-LD, llms.txt, paylaşım görselleri
-- [ ] Yayın
+- [x] Yayın (Vercel)
 
 ## Teknolojiler
 
