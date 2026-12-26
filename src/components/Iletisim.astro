@@ -1,0 +1,167 @@
+---
+import Temel from '../layouts/Temel.astro';
+import { metinler, type Dil } from '../i18n/metin';
+import Ay from './Ay.astro';
+import Dugme from './Dugme.astro';
+interface Props { dil: Dil }
+const { dil } = Astro.props;
+const t = metinler[dil];
+const f = t.form;
+const adres = import.meta.env.PUBLIC_FORM_URL ?? '';
+---
+<Temel dil={dil} sayfa="iletisim" title={f.title} description={f.description}>
+  <div class="sarmal izgara sayfa">
+    <div class="baslik">
+      <h1>{f.baslik}</h1>
+      <p class="soluk">{f.metin}</p>
+    </div>
+
+    <form method="post" action={adres || undefined} novalidate data-metin={JSON.stringify({ hatalar: f.hatalar, basarili: f.basarili, basarisiz: f.basarisiz, deneme: f.deneme, gonder: f.gonder, gonderiliyor: f.gonderiliyor })}>
+      <div class="alan">
+        <label for="ad">{f.ad}</label>
+        <input id="ad" name="ad" type="text" autocomplete="name" placeholder={f.adOrnek} required aria-describedby="ad-hata" />
+        <p class="hata" id="ad-hata"></p>
+      </div>
+      <div class="alan">
+        <label for="eposta">{f.eposta}</label>
+        <input id="eposta" name="eposta" type="email" autocomplete="email" placeholder={f.epostaOrnek} required aria-describedby="eposta-hata" />
+        <p class="hata" id="eposta-hata"></p>
+      </div>
+      <div class="alan">
+        <label for="telefon">{f.telefon}</label>
+        <input id="telefon" name="telefon" type="tel" autocomplete="tel" placeholder={f.telefonOrnek} aria-describedby="telefon-hata" />
+        <p class="hata" id="telefon-hata"></p>
+      </div>
+      <div class="alan">
+        <label for="cozum">{f.cozum}</label>
+        <select id="cozum" name="cozum">{f.cozumler.map((c) => <option>{c}</option>)}</select>
+      </div>
+      <div class="alan tam">
+        <label for="mesaj">{f.mesaj}</label>
+        <textarea id="mesaj" name="mesaj" placeholder={f.mesajOrnek} required aria-describedby="mesaj-hata"></textarea>
+        <p class="hata" id="mesaj-hata"></p>
+      </div>
+      <div class="tam onay">
+        <label><input id="onay" name="onay" type="checkbox" required aria-describedby="onay-hata" /><span>{f.onay}</span></label>
+        <p class="hata" id="onay-hata"></p>
+      </div>
+      <div class="tam son">
+        <Dugme type="submit" class="gonder">{f.gonder}</Dugme>
+        <p class="durum" role="status"></p>
+      </div>
+    </form>
+
+    <aside class="koyu bilgi" aria-labelledby="bilgi-baslik">
+      <h2 id="bilgi-baslik">{f.bilgi.baslik}</h2>
+      <dl>
+        <div><dt>{f.bilgi.telefon}</dt><dd><a href="tel:+902120000000">0212 000 00 00</a></dd></div>
+        <div><dt>{f.bilgi.eposta}</dt><dd><a href="mailto:merhaba@lunahome.example">merhaba@lunahome.example</a></dd></div>
+        <div><dt>{f.bilgi.adres}</dt><dd>{f.bilgi.adresDeger[0]}<br />{f.bilgi.adresDeger[1]}</dd></div>
+        <div><dt>{f.bilgi.saat}</dt><dd>{t.footer.saat}</dd></div>
+      </dl>
+      <div class="aylar">{[0, 0.25, 0.5, 0.75, 1].map((s) => <Ay seviye={s} boyut={24} />)}</div>
+    </aside>
+  </div>
+</Temel>
+
+<script>
+  type Alan = HTMLInputElement | HTMLTextAreaElement;
+  const form = document.querySelector<HTMLFormElement>('form')!;
+  const metin = JSON.parse(form.dataset.metin!);
+  const durum = form.querySelector<HTMLElement>('.durum')!;
+  const dugme = form.querySelector<HTMLButtonElement>('.gonder')!;
+
+  const kurallar: Record<string, (a: Alan) => boolean> = {
+    ad: (a) => a.value.trim().length >= 3,
+    eposta: (a) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a.value.trim()),
+    telefon: (a) => !a.value.trim() || /^(\+?90|0)?5\d{9}$/.test(a.value.replace(/[\s()-]/g, '')),
+    mesaj: (a) => a.value.trim().length >= 10,
+    onay: (a) => (a as HTMLInputElement).checked,
+  };
+  const alan = (ad: string) => form.elements.namedItem(ad) as Alan;
+
+  const denetle = (ad: string) => {
+    const tamam = kurallar[ad](alan(ad));
+    if (tamam) alan(ad).removeAttribute('aria-invalid');
+    else alan(ad).setAttribute('aria-invalid', 'true');
+    document.getElementById(`${ad}-hata`)!.textContent = tamam ? '' : metin.hatalar[ad];
+    return tamam;
+  };
+  const bildir = (tur: 'basarili' | 'basarisiz' | 'deneme') => { durum.dataset.tur = tur; durum.textContent = metin[tur]; };
+
+  for (const ad of Object.keys(kurallar)) {
+    // Hata gösterildiyse kullanıcı düzelttikçe mesaj kalkar.
+    alan(ad).addEventListener('input', () => { if (alan(ad).hasAttribute('aria-invalid')) denetle(ad); });
+    alan(ad).addEventListener('change', () => { if (ad !== 'onay' && alan(ad).value) denetle(ad); });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    durum.textContent = '';
+    const hatali = Object.keys(kurallar).filter((ad) => !denetle(ad));
+    if (hatali.length) { alan(hatali[0]).focus(); return; }
+    const hedef = form.getAttribute('action');
+    if (!hedef) { bildir('deneme'); return; }
+    dugme.disabled = true;
+    dugme.textContent = metin.gonderiliyor;
+    try {
+      const yanit = await fetch(hedef, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (!yanit.ok) throw new Error(String(yanit.status));
+      form.reset();
+      bildir('basarili');
+    } catch {
+      bildir('basarisiz');
+    } finally {
+      dugme.disabled = false;
+      dugme.textContent = metin.gonder;
+    }
+  });
+</script>
+
+<style>
+  .sayfa { row-gap: 40px; padding-block: 24px var(--bolum); }
+  .baslik p { margin-top: 14px; }
+  form { display: grid; gap: 18px 24px; align-content: start; }
+  .alan label { display: block; margin-bottom: 6px; font: 600 0.875rem/1.25rem var(--metin); }
+  input:not([type='checkbox']), select, textarea { display: block; width: 100%; height: 52px; padding: 13px 15px; border: 1px solid var(--alan-cizgi); border-radius: var(--kose-alan); background-color: var(--beyaz); color: var(--murekkep); font: 400 1rem/1.5rem var(--metin); transition: border-color var(--gecis), box-shadow var(--gecis); }
+  textarea { height: 160px; resize: vertical; }
+  ::placeholder { color: var(--gri); opacity: 1; }
+  select { padding-right: 44px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='%2318221F' stroke-width='2.5'%3E%3Cpath d='M2 2l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 17px center; cursor: pointer; }
+  input:not([type='checkbox']):hover, select:hover, textarea:hover { border-color: var(--petrol); }
+  input:not([type='checkbox']):focus, select:focus, textarea:focus { outline: 0; border-color: var(--petrol); box-shadow: 0 0 0 2px var(--petrol); border-radius: var(--kose-alan); }
+  form [aria-invalid] { border-color: var(--hata); box-shadow: 0 0 0 1px var(--hata); }
+  .hata { color: var(--hata); font: var(--kucuk); }
+  .hata:not(:empty) { margin-top: 6px; }
+  .onay label { display: flex; align-items: center; gap: 12px; min-height: 44px; font: 400 1rem/1.5rem var(--metin); cursor: pointer; }
+  [type='checkbox'] { flex: none; appearance: none; width: 24px; height: 24px; margin: 0; border: 1px solid var(--alan-cizgi); border-radius: 6px; background: var(--beyaz) center / 14px no-repeat; cursor: pointer; }
+  [type='checkbox']:checked { border-color: var(--petrol); background-color: var(--petrol); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23FBFCFB' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7.5l3.5 3.5L12 4'/%3E%3C/svg%3E"); }
+  .son { display: grid; gap: 16px; }
+  .durum:empty { display: none; }
+  .durum { padding: 14px 18px; border-radius: var(--kose-alan); background: var(--ikincil-hover); font: 400 1rem/1.5rem var(--metin); }
+  .durum[data-tur='basarisiz'] { background: var(--beyaz); color: var(--hata); box-shadow: inset 0 0 0 1px var(--hata); }
+
+  .bilgi { padding: 32px; border-radius: var(--kose-kart); }
+  .bilgi h2 { margin: 5px 0 23px; font: var(--h3); }
+  dl > div { padding: 15px 0 14px; border-top: 1px solid var(--petrol-acik); }
+  dt { font: var(--kucuk); color: var(--cizgi); }
+  dd { margin: 0; font: 400 1.125rem/1.75rem var(--metin); overflow-wrap: anywhere; }
+  dd a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -8px; text-decoration: none; }
+  dd a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .aylar { display: flex; gap: 12px; margin-top: 18px; }
+
+  @media (min-width: 640px) {
+    form { grid-template-columns: 1fr 1fr; }
+    .tam { grid-column: 1 / -1; }
+    .son { justify-items: start; }
+    .son :global(.gonder) { min-width: 200px; }
+  }
+  @media (min-width: 1024px) {
+    .sayfa { row-gap: 51px; padding-block: 80px 200px; }
+    .baslik p { margin-top: 22px; }
+    .sayfa form { grid-column: 1 / 8; }
+    .sayfa .bilgi { grid-column: 9 / -1; align-self: start; margin-top: 3px; }
+    .onay { margin-top: -4px; }
+    .son { margin-top: 4px; }
+  }
+  @media (min-width: 1024px) and (max-width: 1199px) { .sayfa .bilgi { grid-column: 8 / -1; padding: 24px; } }
+</style>

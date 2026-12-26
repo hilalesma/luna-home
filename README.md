@@ -9,8 +9,9 @@ Işığı ay evreleriyle ayarlanan bir akıllı ev markası için Türkçe ve İ
 - [x] Stil rehberi, üst menü, footer, butonlar
 - [x] Ana sayfa (TR / EN)
 - [x] Aydınlatma sayfası (TR / EN)
-- [ ] İletişim sayfası ve form
-- [ ] 404 sayfası
+- [x] İletişim sayfası ve doğrulamalı form (TR / EN)
+- [ ] Formun posta kutusuna bağlanması
+- [x] 404 sayfası (TR / EN)
 - [ ] Yayın
 
 ## Teknolojiler
@@ -28,7 +29,7 @@ npm install
 npm run dev
 ```
 
-Site `http://localhost:4321` adresinde açılır. Yayın sürümü için `npm run build` çalıştırılır; canlı adres `SITE_URL` ortam değişkeniyle verilir.
+Site `http://localhost:4321` adresinde açılır. Yayın sürümü için `npm run build` çalıştırılır; canlı adres `SITE_URL`, formun gönderim adresi `PUBLIC_FORM_URL` ortam değişkeniyle verilir. `PUBLIC_FORM_URL` boşsa form yalnızca doğrulama yapar ve bunu ekranda söyler.
 
 ## Yapay zekâ kullanımı
 
