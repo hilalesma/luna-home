@@ -28,7 +28,7 @@ const [salon, ...digerOdalar] = [film, yatak, mutfak].map((gorsel, i) => ({ gors
       <h1>{a.baslik[0]}<br />{a.baslik[1]}</h1>
       <p class="soluk">{a.metin}</p>
     </div>
-    <Image class="ev" src={ev} alt={a.alt} widths={[350, 588, 1176]} sizes="(min-width: 1280px) 588px, (min-width: 768px) 46vw, 92vw" loading="eager" fetchpriority="high" />
+    <div class="ev egim"><Image src={ev} alt={a.alt} widths={[350, 588, 1176]} sizes="(min-width: 1280px) 588px, (min-width: 768px) 46vw, 92vw" loading="eager" fetchpriority="high" /></div>
   </section>
 
   <section class="koyu kadran">
@@ -61,14 +61,14 @@ const [salon, ...digerOdalar] = [film, yatak, mutfak].map((gorsel, i) => ({ gors
     <h2>{a.odalar.baslik}</h2>
     <div class="izgara">
       <article class="salon">
-        <Image src={salon.gorsel} alt={salon.alt} widths={[350, 588, 1176]} sizes="(min-width: 1280px) 588px, (min-width: 768px) 46vw, 92vw" />
+        <div class="egim"><Image src={salon.gorsel} alt={salon.alt} widths={[350, 588, 1176]} sizes="(min-width: 1280px) 588px, (min-width: 768px) 46vw, 92vw" /></div>
         <h3>{salon.ad}</h3>
         <p class="soluk">{salon.metin}</p>
       </article>
       <div class="diger">
         {digerOdalar.map((o) => (
           <article>
-            <Image src={o.gorsel} alt={o.alt} widths={[282, 564]} sizes="(min-width: 1280px) 282px, (min-width: 768px) 22vw, 44vw" />
+            <div class="egim"><Image src={o.gorsel} alt={o.alt} widths={[282, 564]} sizes="(min-width: 1280px) 282px, (min-width: 768px) 22vw, 44vw" /></div>
             <div><h3>{o.ad}</h3><p class="soluk">{o.metin}</p></div>
           </article>
         ))}
@@ -92,6 +92,7 @@ const [salon, ...digerOdalar] = [film, yatak, mutfak].map((gorsel, i) => ({ gors
 </Temel>
 
 <script>
+  import '../scripts/derinlik';
   // Kadran ilk göründüğünde ışık bir kez kapalıdan %75'e yükselir. Kullanıcı dokunursa hemen durur.
   const kadran = document.querySelector<HTMLElement>('.kadran')!;
   const secenekler = [...kadran.querySelectorAll<HTMLInputElement>('[name="seviye"]')];
@@ -117,7 +118,8 @@ const [salon, ...digerOdalar] = [film, yatak, mutfak].map((gorsel, i) => ({ gors
   .giris { row-gap: 24px; padding-block: 8px 32px; align-items: start; }
   .yazi p { margin-top: 14px; max-width: 21em; text-wrap: balance; }
   /* Mobil tasarımda bu görsel yok. */
-  .ev { display: none; width: 100%; }
+  .ev { display: none; }
+  .ev :global(img) { width: 100%; }
 
   /* Ay kadranı: seçilen seviye odanın görselini değiştirir. */
   .ic { padding-block: 24px 48px; }
@@ -133,6 +135,8 @@ const [salon, ...digerOdalar] = [film, yatak, mutfak].map((gorsel, i) => ({ gors
   label { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 92px; border-radius: 20px; cursor: pointer; transition: background-color var(--gecis); }
   label :global(svg) { width: 42px; height: 42px; }
   label:hover { background: var(--petrol); }
+  label :global(svg) { transition: transform var(--gecis); }
+  label:hover :global(svg) { transform: scale(1.1); }
   label:has(:checked) { background: var(--petrol-acik); }
   label:has(:focus-visible) { outline: 3px solid var(--lamba); outline-offset: 2px; }
   .ad { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -155,6 +159,7 @@ const [salon, ...digerOdalar] = [film, yatak, mutfak].map((gorsel, i) => ({ gors
   .odalar p { margin-top: 4px; text-wrap: balance; }
   .diger { display: grid; gap: 24px; }
   .diger p { max-width: 11em; }
+  .odalar .diger article > :last-child { min-width: 0; }
   .diger article { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; }
 
   .sorular { padding-block: var(--bolum); row-gap: 24px; }
@@ -170,6 +175,10 @@ const [salon, ...digerOdalar] = [film, yatak, mutfak].map((gorsel, i) => ({ gors
   details[open] .isaret::after { transform: rotate(0); }
 
   @media (prefers-reduced-motion: no-preference) {
+    /* Odaların ışığı sayfa kaydırıldıkça yanar. */
+    @supports (animation-timeline: view()) {
+      .odalar :global(img) { animation: oda-yan linear both; animation-timeline: view(); animation-range: entry 25% cover 42%; }
+    }
     details { interpolate-size: allow-keywords; }
     details::details-content { height: 0; overflow: clip; transition: height 280ms ease-out, content-visibility 280ms allow-discrete; }
     details[open]::details-content { height: auto; }
@@ -209,4 +218,6 @@ const [salon, ...digerOdalar] = [film, yatak, mutfak].map((gorsel, i) => ({ gors
     fieldset { gap: 8px; margin-right: 0; }
   }
   @media (min-width: 1200px) { .yazi { padding-top: 80px; } }
+
+  @keyframes oda-yan { from { filter: brightness(0.35) saturate(0.6); } }
 </style>

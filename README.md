@@ -12,6 +12,7 @@ Işığı ay evreleriyle ayarlanan bir akıllı ev markası için Türkçe ve İ
 - [x] İletişim sayfası ve doğrulamalı form (TR / EN)
 - [ ] Formun posta kutusuna bağlanması
 - [x] 404 sayfası (TR / EN)
+- [x] Derinlikli salon, fareyi izleyen ışık ve kaydırma hareketleri
 - [x] SEO: sitemap.xml, robots.txt, JSON-LD, llms.txt, paylaşım görselleri
 - [x] Yayın (Vercel)
 
@@ -38,3 +39,4 @@ Tasarım, çizimler ve kod Claude (Anthropic) yardımıyla hazırlandı. Siteye 
 
 - `frontend-design`: hareketin tasarım fikrine bağlanması
 - `ui-review` (UXKIN): sayfaların tarayıcıda incelenmesi
+- `design-review` (design-superpowers): durağan bölümlerin bulunması, sürelerin ve hareket azaltma ayarının denetlenmesi

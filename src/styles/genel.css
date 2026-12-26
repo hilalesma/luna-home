@@ -40,3 +40,11 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
+
+/* Eğilen görsel: fareye doğru hafifçe döner, lamba ışığı fareyi izler (scripts/derinlik.ts). */
+.egim { position: relative; display: block; border-radius: var(--kose-kart); }
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .egim { transform: perspective(1000px) rotateY(calc(var(--x, 0) * 6deg)) rotateX(calc(var(--y, 0) * -6deg)); }
+  .egim::before { content: ''; position: absolute; z-index: 1; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 300ms ease-out; mix-blend-mode: soft-light; background: radial-gradient(circle at calc(50% + var(--x, 0) * 50%) calc(50% + var(--y, 0) * 50%), #ffe2ae, rgb(255 212 138 / 0.5) 22%, transparent 55%); }
+  .egim:hover::before { opacity: 1; }
+}

@@ -1,8 +1,5 @@
 ---
 import { Image } from 'astro:assets';
-import aksam from '../assets/sahne/salon-aksam.png';
-import gece from '../assets/sahne/salon-gece.png';
-import sabah from '../assets/sahne/salon-sabah.png';
 import aydinlatma from '../assets/sahne/aydinlatma.png';
 import g0645 from '../assets/sahne/gun-0645.png';
 import g1830 from '../assets/sahne/gun-1830.png';
@@ -13,15 +10,16 @@ import Ay from './Ay.astro';
 import Cagri from './Cagri.astro';
 import Dugme from './Dugme.astro';
 import Ikon from './Ikon.astro';
+import Salon from './Salon.astro';
 interface Props { dil: Dil }
 const { dil } = Astro.props;
 const t = metinler[dil];
 const a = t.ana;
-const sahneler = [
-  { id: 'aksam', gorsel: aksam, seviye: 0.75 },
-  { id: 'gece', gorsel: gece, seviye: 0.25 },
-  { id: 'sabah', gorsel: sabah, seviye: 1 },
-].map((s, i) => ({ ...s, ...a.sahneler[i] }));
+const sahneler = ([
+  { id: 'aksam', seviye: 0.75 },
+  { id: 'gece', seviye: 0.25 },
+  { id: 'sabah', seviye: 1 },
+] as const).map((s, i) => ({ ...s, ...a.sahneler[i] }));
 const anlar = [g0645, g1830, g2300].map((gorsel, i) => ({ gorsel, ...a.gun.anlar[i] }));
 ---
 <Temel dil={dil} sayfa="anasayfa" title={a.title} description={a.description}>
@@ -37,9 +35,7 @@ const anlar = [g0645, g1830, g2300].map((gorsel, i) => ({ gorsel, ...a.gun.anlar
     <div class="ay">
       <div class="yorunge" aria-hidden="true"></div>
       <div class="sahneler">
-        {sahneler.map((s, i) => (
-          <Image class={`sahne ${s.id}`} src={s.gorsel} alt={s.alt} widths={[330, 680, 1020, 1360]} sizes="(min-width: 1440px) 680px, (min-width: 1024px) 47vw, (min-width: 520px) 480px, 85vw" loading={i ? 'lazy' : 'eager'} fetchpriority={i ? 'low' : 'high'} />
-        ))}
+        {sahneler.map((s) => <Salon class={`sahne ${s.id}`} saat={s.id} alt={s.alt} />)}
       </div>
       <fieldset class="kadran koyu">
         <legend class="gizli">{a.kadran}</legend>
@@ -57,7 +53,7 @@ const anlar = [g0645, g1830, g2300].map((gorsel, i) => ({ gorsel, ...a.gun.anlar
   <section class="sarmal cozumler" id="cozumler">
     <h2>{a.cozumler.baslik}</h2>
     <div class="izgara">
-      <a class="kart koyu" href={yollar.aydinlatma[dil]}>
+      <a class="kart koyu egim" href={yollar.aydinlatma[dil]}>
         <Image src={aydinlatma} alt={a.cozumler.aydinlatma.alt} widths={[350, 690, 1380]} sizes="(min-width: 1280px) 690px, (min-width: 1024px) 55vw, 92vw" />
         <div>
           <h3>{a.cozumler.aydinlatma.ad}</h3>
@@ -81,7 +77,7 @@ const anlar = [g0645, g1830, g2300].map((gorsel, i) => ({ gorsel, ...a.gun.anlar
       <ol>
         {anlar.map((g) => (
           <li>
-            <Image src={g.gorsel} alt={g.alt} widths={[384, 768]} sizes="(min-width: 1280px) 384px, (min-width: 768px) 30vw, 92vw" />
+            <div class="egim"><Image src={g.gorsel} alt={g.alt} widths={[384, 768]} sizes="(min-width: 1280px) 384px, (min-width: 768px) 30vw, 92vw" /></div>
             <h3>{g.saat}</h3>
             <p class="soluk">{g.metin}</p>
           </li>
@@ -102,13 +98,20 @@ const anlar = [g0645, g1830, g2300].map((gorsel, i) => ({ gorsel, ...a.gun.anlar
   <Cagri dil={dil} />
 </Temel>
 
+<script>
+  import { derinlik } from '../scripts/derinlik';
+  // Salon: fare giriş bölümünün neresinde olursa olsun oda derinliğini gösterir.
+  const giris = document.querySelector<HTMLElement>('.giris')!;
+  derinlik(giris, giris.querySelector<HTMLElement>('.sahneler')!, 2);
+</script>
+
 <style>
   /* Giriş: ay biçimli pencere ve ışık kadranı */
   .giris { display: flex; flex-direction: column; gap: 24px; padding-top: 8px; }
   .yazi p { margin-top: 14px; max-width: 24em; text-wrap: balance; }
   .dugmeler { display: grid; gap: 12px; margin-top: 24px; }
   .ay { order: -1; width: 100%; max-width: 480px; margin-inline: auto; padding-inline: 10px; }
-  .sahneler { position: relative; aspect-ratio: 1; }
+  .sahneler { position: relative; aspect-ratio: 1; perspective: 1100px; }
   .sahne { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; visibility: hidden; transition: opacity 500ms ease, visibility 500ms; }
   .giris:has([value='aksam']:checked) .aksam,
   .giris:has([value='gece']:checked) .gece,
@@ -116,6 +119,8 @@ const anlar = [g0645, g1830, g2300].map((gorsel, i) => ({ gorsel, ...a.gun.anlar
   .kadran { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); width: 294px; max-width: 100%; margin: -50px auto 0; padding: 4px; border: 0; border-radius: 45px; }
   .kadran label { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 68px; border-radius: 39px; font: 600 0.875rem/1.25rem var(--metin); cursor: pointer; transition: background-color var(--gecis); }
   .kadran label:hover { background: var(--petrol); }
+  .kadran label :global(svg) { transition: transform var(--gecis); }
+  .kadran label:hover :global(svg) { transform: scale(1.14); }
   .kadran label:has(:checked) { background: var(--petrol-acik); }
   .kadran label:has(:focus-visible) { outline: 3px solid var(--lamba); outline-offset: 2px; }
 
@@ -145,7 +150,7 @@ const anlar = [g0645, g1830, g2300].map((gorsel, i) => ({ gorsel, ...a.gun.anlar
 
   .kurulum { padding-block: var(--bolum); }
   .kurulum ol { margin-top: 24px; }
-  .kurulum li { display: grid; grid-template-columns: 52px 1fr; padding-block: 21px; border-top: 1px solid var(--cizgi); }
+  .kurulum li { position: relative; display: grid; grid-template-columns: 52px 1fr; padding-block: 21px; border-top: 1px solid var(--cizgi); }
   .kurulum p { margin-top: 4px; }
   .sayi { font: 600 2.5rem/2.875rem var(--baslik); color: var(--petrol); }
 
@@ -193,6 +198,11 @@ const anlar = [g0645, g1830, g2300].map((gorsel, i) => ({ gorsel, ...a.gun.anlar
     @supports (animation-timeline: view()) {
       .gun li :global(img) { animation: lamba-yan linear both; animation-timeline: view(); animation-range: entry 30% cover 42%; }
       .gun li:nth-child(3) :global(img) { animation-name: isik-son; }
+      /* Çözümler: ikonlar çizilerek belirir. */
+      .ikon :global(svg *) { stroke-dasharray: 60; animation: ciz linear both; animation-timeline: view(); animation-range: entry 40% cover 38%; }
+      /* Kurulum: her adımın üstünden ışık geçer, sayı yerine oturur. */
+      .kurulum li::before { content: ''; position: absolute; top: -2px; left: 0; right: 0; height: 3px; border-radius: 2px; background: var(--lamba); transform-origin: left; animation: isik-gecer linear both; animation-timeline: view(); animation-range: entry 60% cover 62%; }
+      .sayi { transform-origin: left center; animation: otur linear both; animation-timeline: view(); animation-range: entry 40% cover 35%; }
     }
   }
   @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
@@ -201,5 +211,8 @@ const anlar = [g0645, g1830, g2300].map((gorsel, i) => ({ gorsel, ...a.gun.anlar
   }
   @keyframes lamba-yan { from { filter: brightness(0.32) saturate(0.6); } }
   @keyframes isik-son { from { filter: brightness(2.1) saturate(0.8); } }
+  @keyframes ciz { from { stroke-dashoffset: 60; } }
+  @keyframes isik-gecer { from { transform: scaleX(0); } 65% { transform: scaleX(1); opacity: 1; } to { opacity: 0; } }
+  @keyframes otur { from { transform: translateX(-14px) scale(0.55); } }
   @keyframes yola-cik { from { rotate: -75deg; } }
 </style>

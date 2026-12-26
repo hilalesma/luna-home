@@ -1,0 +1,68 @@
+---
+// Ana sayfadaki yuvarlak salon. Eşyalar katmanlara ayrılmıştır: yakındakiler fareyle daha çok, uzaktakiler daha az kayar.
+interface Props { saat: keyof typeof renkler; alt: string; class?: string }
+const renkler = {
+  aksam: { duvar: ['#2F625F', '#1F4A4A'], gok: ['#45677A', '#F0A05A'], zemin: '#17393A', cerceve: '#D9E2DE', gunes: '#FFE2AE', yer: [255, 292, 26], dag: '#24504F', isik: 0.78, hali: '#2F625F', koltuk: '#C9D6D1', sirt: '#A9BDB7', yastik: '#D98A4B', koyu: '#0F2828', lamba: '#FFDFA3', bitki: '#4E8A74' },
+  gece: { duvar: ['#17393B', '#102B2D'], gok: ['#0B1C2A', '#24465A'], zemin: '#0C2123', cerceve: '#7E9A96', gunes: '#F4F1DF', yer: [228, 205, 34], dag: '#0F2A30', isik: 0.26, hali: '#17393B', koltuk: '#4E6B6A', sirt: '#3C5757', yastik: '#7D5A3C', koyu: '#081718', lamba: '#D9A856', bitki: '#28524A' },
+  sabah: { duvar: ['#DCE6E1', '#BCCEC7'], gok: ['#BFE0E8', '#FCEFD2'], zemin: '#A98F72', cerceve: '#FBFCFB', gunes: '#FFE59E', yer: [180, 240, 32], dag: '#8DB59E', isik: 0.12, hali: '#E9ECEA', koltuk: '#2F625F', sirt: '#1F4A4A', yastik: '#F0B85A', koyu: '#3E352B', lamba: '#F6E7C6', bitki: '#3F7F66' },
+};
+const { saat, alt, class: sinif, ...diger } = Astro.props;
+const r = renkler[saat];
+const id = (ad: string) => `${saat}-${ad}`;
+const boya = (ad: string) => `url(#${id(ad)})`;
+---
+<svg class:list={['salon', sinif]} viewBox="0 0 680 680" role="img" aria-label={alt} {...diger}>
+  <defs>
+    <linearGradient id={id('duvar')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color={r.duvar[0]} /><stop offset="1" stop-color={r.duvar[1]} /></linearGradient>
+    <linearGradient id={id('gok')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color={r.gok[0]} /><stop offset="1" stop-color={r.gok[1]} /></linearGradient>
+    <radialGradient id={id('isik')}><stop offset="0" stop-color="#FFD48A" stop-opacity={r.isik} /><stop offset=".45" stop-color="#F0B85A" stop-opacity={r.isik * 0.42} /><stop offset="1" stop-color="#F0B85A" stop-opacity="0" /></radialGradient>
+    <clipPath id={id('daire')}><circle cx="340" cy="340" r="340" /></clipPath>
+    <clipPath id={id('cam')}><rect x="110" y="120" width="200" height="270" rx="100" /></clipPath>
+  </defs>
+  <g clip-path={boya('daire')}>
+    <rect width="680" height="680" fill={boya('duvar')} />
+    <rect y="520" width="680" height="160" fill={r.zemin} />
+    <rect y="512" width="680" height="8" fill={r.duvar[1]} />
+    <g class="katman" style="--d: -4">
+      <rect x="100" y="110" width="220" height="290" rx="110" fill={r.cerceve} />
+      <g clip-path={boya('cam')}>
+        <rect x="110" y="120" width="200" height="270" fill={boya('gok')} />
+        <circle class="katman" style="--d: 20" cx={r.yer[0]} cy={r.yer[1]} r={r.yer[2]} fill={r.gunes} />
+        <path class="katman" style="--d: 9" d="M100 350Q160 300 210 335T330 320V400H100Z" fill={r.dag} />
+      </g>
+      <path d="M210 120V390M110 260H310" stroke={r.cerceve} stroke-width="7" />
+      <rect x="380" y="150" width="82" height="106" rx="6" fill={r.cerceve} />
+      <rect x="388" y="158" width="66" height="90" rx="3" fill={r.duvar[1]} />
+      <circle cx="421" cy="196" r="20" fill={r.yastik} />
+    </g>
+    <ellipse class="katman" style="--d: -11" cx="350" cy="590" rx="270" ry="38" fill={r.hali} />
+    <g class="katman" style="--d: -18">
+      <rect x="212" y="396" width="286" height="120" rx="34" fill={r.sirt} />
+      <rect x="190" y="446" width="60" height="104" rx="28" fill={r.koltuk} />
+      <rect x="460" y="446" width="60" height="104" rx="28" fill={r.koltuk} />
+      <rect x="236" y="470" width="238" height="80" rx="18" fill={r.koltuk} />
+      <path d="M355 474V546" stroke={r.sirt} stroke-width="3" />
+      <rect x="262" y="424" width="66" height="58" rx="14" fill={r.yastik} transform="rotate(-9 295 453)" />
+      <path d="M218 550V568M492 550V568" stroke={r.koyu} stroke-width="8" stroke-linecap="round" />
+    </g>
+    <g class="katman" style="--d: -28">
+      <path d="M566 580V290" stroke={r.koyu} stroke-width="7" />
+      <ellipse cx="566" cy="582" rx="40" ry="8" fill={r.koyu} />
+      <path d="M534 226H598L620 300H512Z" fill={r.lamba} />
+    </g>
+    <g class="katman" style="--d: -42">
+      <path d="M96 580H146L138 628H104Z" fill={r.yastik} />
+      <path d="M121 582C116 540 86 520 70 492C108 500 122 530 121 582C122 530 134 494 168 470C166 520 148 552 121 582C118 530 108 480 122 440C142 484 134 540 121 582Z" fill={r.bitki} />
+    </g>
+    <g class="katman" style="--d: -28">
+      <circle cx="566" cy="280" r="330" fill={boya('isik')} />
+      <ellipse cx="566" cy="590" rx="190" ry="40" fill={boya('isik')} opacity=".7" />
+    </g>
+  </g>
+</svg>
+
+<style>
+  /* --x ve --y: farenin yeri (-1 ile 1 arası), 0 iken çizim tasarımdaki halidir. */
+  .salon { display: block; transform: rotateY(calc(var(--x, 0) * 7deg)) rotateX(calc(var(--y, 0) * -7deg)); }
+  .katman { transform: translate(calc(var(--x, 0) * var(--d) * 1px), calc(var(--y, 0) * var(--d) * 0.45px)); }
+</style>
