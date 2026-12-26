@@ -1,0 +1,36 @@
+---
+import '../styles/genel.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { metinler, yollar, type Dil, type Sayfa } from '../i18n/metin';
+interface Props { dil: Dil; sayfa: Sayfa; title: string; description: string }
+const { dil, sayfa, title, description } = Astro.props;
+const adres = (d: Dil) => new URL(yollar[sayfa][d], Astro.site).href;
+---
+<!doctype html>
+<html lang={dil}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#e9ecea" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={adres(dil)} />
+    <link rel="alternate" hreflang="tr" href={adres('tr')} />
+    <link rel="alternate" hreflang="en" href={adres('en')} />
+    <link rel="alternate" hreflang="x-default" href={adres('tr')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Luna Home" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={adres(dil)} />
+    <meta property="og:locale" content={dil === 'tr' ? 'tr_TR' : 'en_US'} />
+  </head>
+  <body>
+    <a class="atla" href="#icerik">{metinler[dil].atla}</a>
+    <Header dil={dil} sayfa={sayfa} />
+    <main id="icerik" tabindex="-1"><slot /></main>
+    <Footer dil={dil} />
+  </body>
+</html>

@@ -1,0 +1,19 @@
+---
+// Stil rehberindeki buton: birincil, ikincil ve koyu zemin için açık.
+interface Props { href?: string; tur?: 'birincil' | 'ikincil' | 'acik'; type?: 'button' | 'submit'; disabled?: boolean; class?: string }
+const { href, tur = 'birincil', type = 'button', disabled, class: sinif } = Astro.props;
+---
+{href ? <a class:list={['dugme', tur, sinif]} href={href}><slot /></a>
+      : <button class:list={['dugme', tur, sinif]} type={type} disabled={disabled}><slot /></button>}
+<style>
+  .dugme { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 34px; border: 2px solid transparent; border-radius: var(--kose-dugme); font: var(--dugme); text-decoration: none; text-align: center; cursor: pointer; transition: background-color var(--gecis), border-color var(--gecis), color var(--gecis), transform var(--gecis); }
+  .dugme:focus-visible { border-radius: var(--kose-dugme); }
+  .dugme:active { transform: scale(0.98); }
+  .birincil { background: var(--petrol); color: var(--beyaz); }
+  .birincil:hover { background: var(--petrol-koyu); }
+  .ikincil { border-color: var(--petrol); color: var(--petrol); background: transparent; }
+  .ikincil:hover { background: var(--ikincil-hover); }
+  .acik { background: var(--beyaz); color: var(--petrol); }
+  .acik:hover { background: var(--acik-metin); }
+  .dugme:disabled { background: var(--pasif-zemin); border-color: transparent; color: var(--pasif-metin); cursor: not-allowed; transform: none; }
+</style>

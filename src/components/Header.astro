@@ -1,0 +1,94 @@
+---
+import { metinler, yollar, type Dil, type Sayfa } from '../i18n/metin';
+import Ay from './Ay.astro';
+import Dugme from './Dugme.astro';
+import Ikon from './Ikon.astro';
+import Logo from './Logo.astro';
+interface Props { dil: Dil; sayfa?: Sayfa }
+const { dil, sayfa } = Astro.props;
+const t = metinler[dil];
+const sayfalar: Sayfa[] = ['anasayfa', 'aydinlatma', 'iletisim'];
+const diller: Dil[] = ['tr', 'en'];
+// Dil bağlantısı aynı sayfanın diğer dildeki sürümüne gider.
+const dilYolu = (d: Dil) => yollar[sayfa ?? 'anasayfa'][d];
+---
+<header class="sarmal ust">
+  <div class="marka"><Logo href={yollar.anasayfa[dil]} /></div>
+  <nav class="genis" aria-label={t.menu.ad}>
+    <ul>
+      {sayfalar.map((s) => <li><a href={yollar[s][dil]} aria-current={s === sayfa ? 'page' : undefined}>{t.menu[s]}</a></li>)}
+    </ul>
+  </nav>
+  <div class="genis sag">
+    <ul class="diller" aria-label={t.dil.ad}>
+      {diller.map((d) => <li><a href={dilYolu(d)} lang={d} hreflang={d} aria-current={d === dil ? 'true' : undefined} aria-label={`${d.toUpperCase()}, ${t.dil[d]}`}>{d.toUpperCase()}</a></li>)}
+    </ul>
+    <Dugme href={yollar.iletisim[dil]} class="kisa">{t.kesifKisa}</Dugme>
+  </div>
+  <button class="menu-ac" type="button" aria-haspopup="dialog" aria-label={t.menu.ac}><Ikon ad="menu" boyut={24} /></button>
+</header>
+
+<dialog class="mobil-menu koyu" aria-label={t.menu.ad}>
+  <div class="mobil-ust">
+    <Logo href={yollar.anasayfa[dil]} acik />
+    <button class="menu-kapat" type="button" aria-label={t.menu.kapat}><Ikon ad="kapat" boyut={24} /></button>
+  </div>
+  <nav aria-label={t.menu.ad}>
+    <ul>
+      {sayfalar.map((s) => <li><a href={yollar[s][dil]} aria-current={s === sayfa ? 'page' : undefined}>{t.menu[s]}</a></li>)}
+    </ul>
+  </nav>
+  <ul class="mobil-diller" aria-label={t.dil.ad}>
+    {diller.map((d) => <li><a href={dilYolu(d)} lang={d} hreflang={d} aria-current={d === dil ? 'true' : undefined} aria-label={`${d.toUpperCase()}, ${t.dil[d]}`}>{d.toUpperCase()}</a></li>)}
+  </ul>
+  <div class="susleme"><Ay seviye={0.25} boyut={180} zemin="var(--petrol)" /></div>
+  <Dugme href={yollar.iletisim[dil]} tur="acik">{t.kesif}</Dugme>
+</dialog>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('.mobil-menu')!;
+  document.querySelector('.menu-ac')!.addEventListener('click', () => menu.showModal());
+  document.querySelector('.menu-kapat')!.addEventListener('click', () => menu.close());
+  // Ekran büyürse açık kalan mobil menüyü kapat.
+  matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && menu.close());
+</script>
+
+<style>
+  .ust { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
+  a { text-decoration: none; }
+  .genis { display: none; }
+  .menu-ac, .menu-kapat { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .menu-ac { color: var(--petrol); }
+
+  .mobil-menu { width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 10px var(--kenar) 40px; border: 0; }
+  .mobil-menu[open] { display: flex; flex-direction: column; animation: belir 200ms ease-out; }
+  @keyframes belir { from { opacity: 0; transform: translateY(-12px); } }
+  .mobil-ust { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+  .mobil-menu nav a { display: flex; align-items: center; justify-content: space-between; min-height: 68px; border-bottom: 1px solid var(--petrol-acik); font: 600 1.75rem/2.125rem var(--baslik); }
+  .mobil-menu nav a[aria-current]::after { content: ''; width: 12px; height: 12px; margin-right: 6px; border-radius: 50%; background: var(--lamba); }
+  .mobil-diller { display: flex; gap: 10px; margin-top: 32px; }
+  .mobil-diller a { display: grid; place-items: center; width: 64px; height: 44px; border: 1px solid var(--ay-cerceve); border-radius: 22px; font: 400 1rem/1.5rem var(--metin); }
+  .mobil-diller a[aria-current] { background: var(--beyaz); border-color: var(--beyaz); color: var(--petrol); font-weight: 600; }
+  .susleme { flex: 1; display: grid; place-items: center; padding-block: 32px; }
+  .susleme :global(svg) { border-radius: 50%; outline: 1px solid var(--petrol-acik); outline-offset: 20px; }
+  @media (max-height: 700px) { .susleme { visibility: hidden; padding: 0; } }
+
+  @media (min-width: 1024px) {
+    .ust { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--oluk); min-height: 88px; }
+    .marka { grid-column: 1 / 5; }
+    .genis { display: flex; align-items: center; }
+    nav.genis { grid-column: 5 / 9; }
+    .sag { grid-column: 9 / -1; justify-content: flex-end; gap: 52px; }
+    .menu-ac { display: none; }
+    nav.genis ul { display: flex; gap: 48px; }
+    nav.genis a { position: relative; display: flex; align-items: center; min-height: 44px; font: 400 1rem/1.5rem var(--metin); white-space: nowrap; }
+    nav.genis a[aria-current] { font-weight: 600; }
+    nav.genis a::after { content: ''; position: absolute; inset: auto 0 3px; height: 3px; border-radius: 1px; background: var(--petrol); transform: scaleX(0); transform-origin: left; transition: transform var(--gecis); }
+    nav.genis a:hover::after, nav.genis a[aria-current]::after { transform: scaleX(1); }
+    .diller { display: flex; }
+    .diller a { display: grid; place-items: center; min-width: 36px; min-height: 44px; font: 400 1rem/1.5rem var(--metin); color: var(--gri); }
+    .diller a:hover { color: var(--murekkep); text-decoration: underline; text-underline-offset: 6px; }
+    .diller a[aria-current] { font-weight: 600; color: var(--murekkep); }
+    .sag :global(.kisa) { min-width: 144px; padding-inline: 24px; white-space: nowrap; }
+  }
+</style>

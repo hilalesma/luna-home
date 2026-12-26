@@ -1,0 +1,12 @@
+---
+import Ay from './Ay.astro';
+interface Props { href: string; acik?: boolean }
+const { href, acik = false } = Astro.props;
+---
+<a class="logo" href={href}>
+  <Ay seviye={0.25} boyut={38} cerceve={false} zemin={acik ? 'var(--petrol-acik)' : 'var(--petrol)'} />
+  <span>Luna Home</span>
+</a>
+<style>
+  .logo { display: flex; width: fit-content; align-items: center; gap: 11px; min-height: 44px; margin-left: -1px; text-decoration: none; font: 600 1.625rem/1.875rem var(--baslik); }
+</style>

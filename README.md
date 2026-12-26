@@ -1,0 +1,35 @@
+# Luna Home
+
+Işığı ay evreleriyle ayarlanan bir akıllı ev markası için Türkçe ve İngilizce web sitesi. Web Tasarımının Temelleri dersi final projesi. Tasarımı Grafik Animasyon 1 dersi için Photoshop'ta hazırlanan PSD dosyalarına dayanır.
+
+**Canlı adres:** Henüz yayında değil.
+
+## Durum
+
+- [x] Stil rehberi, üst menü, footer, butonlar
+- [x] Ana sayfa (TR / EN)
+- [ ] Aydınlatma sayfası
+- [ ] İletişim sayfası ve form
+- [ ] 404 sayfası
+- [ ] Yayın
+
+## Teknolojiler
+
+- [Astro](https://astro.build) ve TypeScript
+- CSS değişkenleri (`src/styles/degiskenler.css`)
+- Gabarito ve Figtree fontları (SIL Open Font License)
+
+## Kurulum
+
+Node.js 22.23.4 veya üstü gerekir.
+
+```sh
+npm install
+npm run dev
+```
+
+Site `http://localhost:4321` adresinde açılır. Yayın sürümü için `npm run build` çalıştırılır; canlı adres `SITE_URL` ortam değişkeniyle verilir.
+
+## Yapay zekâ kullanımı
+
+Tasarım, çizimler ve kod Claude (Anthropic) yardımıyla hazırlandı.

@@ -1,0 +1,22 @@
+---
+import { metinler, yollar, type Dil } from '../i18n/metin';
+import Dugme from './Dugme.astro';
+interface Props { dil: Dil }
+const { dil } = Astro.props;
+const t = metinler[dil];
+---
+<section class="cagri">
+  <div class="sarmal ic">
+    <div>
+      <h2>{t.cagri.baslik}</h2>
+      <p class="soluk">{t.cagri.metin}</p>
+    </div>
+    <Dugme href={yollar.iletisim[dil]}>{t.kesif}</Dugme>
+  </div>
+</section>
+<style>
+  .cagri { background: var(--beyaz); }
+  .ic { display: grid; gap: 24px; padding-block: var(--bolum); }
+  p { margin-top: 11px; }
+  @media (min-width: 768px) { .ic { display: flex; align-items: center; justify-content: space-between; min-height: 320px; } }
+</style>

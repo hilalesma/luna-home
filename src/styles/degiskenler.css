@@ -1,0 +1,53 @@
+/* Luna Home stil rehberi: renk, yazı ve ölçülerin tek kaynağı (stil_rehberi.psd). */
+:root {
+  --petrol: #1f4a4a;
+  --petrol-koyu: #143434;
+  --petrol-acik: #2f625f;
+  --lamba: #f0b85a;
+  --murekkep: #18221f;
+  --gri: #56625e;
+  --cizgi: #c5cdc9;
+  --ay-isigi: #e9ecea;
+  --beyaz: #fbfcfb;
+  --acik-metin: #d9e2de;
+  --ikincil-hover: #d5e0dd;
+  --pasif-zemin: #d3d9d6;
+  --pasif-metin: #69736f;
+  --hata: #a83226;
+  --alan-cizgi: #7c8984;
+  --ay-cerceve: #7fa09c;
+
+  --baslik: 'Gabarito Variable', 'Trebuchet MS', sans-serif;
+  --metin: 'Figtree Variable', 'Segoe UI', sans-serif;
+
+  /* Mobil ölçüler: punto / satır */
+  --h1: 600 2.375rem/2.625rem var(--baslik);
+  --h2: 600 1.75rem/2.125rem var(--baslik);
+  --h3: 600 1.25rem/1.625rem var(--baslik);
+  --govde: 400 1rem/1.625rem var(--metin);
+  --kucuk: 400 0.875rem/1.25rem var(--metin);
+  --dugme: 600 1rem/1.5rem var(--metin);
+
+  --kenar: 20px;
+  --oluk: 10px;
+  --bolum: 64px;
+  --kose-alan: 12px;
+  --kose-kart: 20px;
+  --kose-dugme: 26px;
+  --gecis: 200ms ease-out;
+}
+
+@media (min-width: 768px) {
+  :root { --kenar: 40px; --oluk: 24px; }
+}
+
+/* Masaüstü ölçüler */
+@media (min-width: 1024px) {
+  :root {
+    --h1: 600 clamp(3rem, 4.45vw, 4rem)/1.0625 var(--baslik);
+    --h2: 600 2.5rem/2.875rem var(--baslik);
+    --h3: 600 1.5rem/1.875rem var(--baslik);
+    --govde: 400 1.125rem/1.75rem var(--metin);
+    --bolum: 80px;
+  }
+}

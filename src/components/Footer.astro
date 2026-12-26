@@ -1,0 +1,52 @@
+---
+import { metinler, yollar, type Dil } from '../i18n/metin';
+import Logo from './Logo.astro';
+interface Props { dil: Dil }
+const { dil } = Astro.props;
+const t = metinler[dil];
+---
+<footer class="koyu">
+  <div class="sarmal izgara">
+    <div class="marka">
+      <Logo href={yollar.anasayfa[dil]} acik />
+      <p>{t.footer.slogan}</p>
+    </div>
+    <nav aria-labelledby="footer-sayfalar">
+      <h2 id="footer-sayfalar">{t.footer.sayfalar}</h2>
+      <ul>
+        <li><a href={yollar.anasayfa[dil]}>{t.menu.anasayfa}</a></li>
+        <li><a href={yollar.aydinlatma[dil]}>{t.menu.aydinlatma}</a></li>
+        <li><a href={yollar.iletisim[dil]}>{t.menu.iletisim}</a></li>
+      </ul>
+    </nav>
+    <address>
+      <h2>{t.footer.iletisim}</h2>
+      <ul>
+        <li><a href="mailto:merhaba@lunahome.example">merhaba@lunahome.example</a></li>
+        <li><a href="tel:+902120000000">0212 000 00 00</a></li>
+        <li>{t.footer.saat}</li>
+      </ul>
+    </address>
+    <p class="not">{t.footer.not}</p>
+  </div>
+</footer>
+<style>
+  footer { padding-block: 48px 32px; }
+  .izgara { row-gap: 32px; }
+  p, li, address { color: var(--cizgi); font: 400 1rem/1.75rem var(--metin); }
+  .marka p { margin-top: 12px; }
+  .marka :global(.logo) { color: var(--beyaz); }
+  h2 { margin-bottom: 8px; font: var(--dugme); color: var(--beyaz); }
+  li a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  li a:hover { color: var(--beyaz); text-decoration: underline; text-underline-offset: 4px; }
+  .not { font: var(--kucuk); }
+  @media (min-width: 768px) {
+    footer { padding-block: 58px 49px; }
+    .marka { grid-column: 1 / 6; }
+    nav { grid-column: 6 / 9; padding-top: 10px; }
+    address { grid-column: 9 / -1; padding-top: 10px; }
+    li a { min-height: 28px; }
+    .izgara { row-gap: 27px; }
+  }
+  @media (min-width: 1200px) { address { grid-column: 10 / -1; } }
+</style>

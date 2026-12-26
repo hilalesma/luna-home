@@ -1,0 +1,12 @@
+---
+// Ay evresi: seviye 0 (yeni ay) ile 1 (dolunay) arasında ışık miktarı.
+interface Props { seviye: number; boyut?: number; cerceve?: boolean; zemin?: string }
+const { seviye, boyut = 30, cerceve = true, zemin = 'var(--petrol)' } = Astro.props;
+const rx = Math.abs(1 - 2 * seviye) * 17;
+const yay = seviye < 0.5 ? 0 : 1;
+---
+<svg width={boyut} height={boyut} viewBox="0 0 36 36" aria-hidden="true">
+  <circle cx="18" cy="18" r="17" fill={zemin} />
+  {seviye > 0 && <path d={`M18 1A17 17 0 0 1 18 35A${rx} 17 0 0 ${yay} 18 1Z`} fill="var(--lamba)" />}
+  {cerceve && <circle cx="18" cy="18" r="17" fill="none" stroke="var(--ay-cerceve)" stroke-width="1.5" vector-effect="non-scaling-stroke" />}
+</svg>
